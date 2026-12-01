@@ -1,0 +1,88 @@
+---
+name: reasonr-model
+description: Write or change a ReasonR model (*.rr files): bounded contexts, aggregates and actors, commands, events, errors, queries, ACLs, roles, reference data, tests. Use when a task adds or changes business logic in a ReasonR project (reasonr.yaml, src/contexts/…), or when `reasonr check` or `reasonr test` fails.
+---
+
+# Writing a ReasonR model
+
+A ReasonR model is the business logic only: the engine stores, scales, serves the API and the UI. You write aggregates that change by events, commands that check rules and raise events, queries that read, and ACLs that link bounded contexts. The language reference is the RFC in the compiler (`docs/rfc/0001-reasonr-language/`); the rules that agents break most are in the compiler's `AGENTS.md`. This skill is how to work, and what to watch for.
+
+## The work loop
+
+1. Edit `*.rr` files.
+2. `reasonr fmt -w src`.
+3. `reasonr check --format json`. Apply `fixes` with `edits` as they are; otherwise `reasonr diag explain <code>`. Repeat until exit code 0 **and no warnings**: a warning (W1240 no index, W1302 unreachable screen, W1001 unused field) almost always means a mistake.
+4. `reasonr test` (or `reasonrd test src`), then `--driver api,web --coverage` before you finish. A stage is done when every test passes on `memory`, `api` and `web` and `--coverage` lists no place.
+
+Check the whole project, never one context: an ACL needs both sides (E1414 otherwise).
+
+## Shape of a bounded context
+
+```
+src/contexts/Fleet/
+  make.rr               one aggregate per file, with its row and details values
+  staff.rr              the context's actor for the staff (see access below)
+  traits.rr             the context's own idioms (Archivable)
+  auth.acl.rr           acl Auth: actor Staff = Auth.User
+  organization.acl.rr   acl Organization: actor, ACL queries
+  office.rr             screens of the app(s)
+  texts.en.rr           error and enum texts
+  fleet.test.rr         acceptance tests
+  office.test.rr        tests that go through every screen place
+```
+
+A context owns its names: another context's type, id or command is visible only in an ACL of the receiving context (E1407). A context with no model yet is a directory with a `context.rr` of comments.
+
+## What a command may not do
+
+- Read fields of another aggregate. It may check existence (`if ![x]`), call commands (`[x].cmd(…)`), and read what it needs **before** the unit of work in `prepare` (queries of its context, ACL queries of others). Prepared data is a snapshot: invariants stay with the owner.
+- Return a value. A create command (`@create`) gets its id from the engine; results go back as notifications.
+- Call a query in its body (E0303), wait for an external system, change fields outside an event.
+- Stop on an error: errors collect; write `if hasErrors` / `return` after the checks. Collecting several errors at once is a feature: test it.
+
+## Names
+
+- Fields, parameters and variables never share a name (E0103): `name` field, `makeName` parameter, `newEmail` for the `email` field.
+- The fields of a details value are named like the parameters of the command that edits them (`MakeDetails.makeName` ↔ `Rename(makeName)`), so the UI fills the edit form.
+- A search parameter is never named like the field it filters: `.filter(archived: showArchived)`.
+- `check`, `rule`, `role`, `test`… are keywords: a private command is `validate`, not `check`.
+- `{` in a string is interpolation: a regex quantifier is `[0-9]{{2}}`.
+- Every name of a test file is global to the project: `let` at the top of a test file is shared by all tests. Keep shared fixtures in one file (`fixtures.test.rr`).
+
+## Queries and indexes
+
+- A search goes by declared indexes; W1240 gives the index to add. Add it.
+- Optional filters: `.filter(city: inCity, archived: showArchived)` — a `none` argument does not restrict.
+- Word search: `@text index byWords(name)` and `.where(byWords.matches(search))`.
+- A list query (`page<Row>`) feeds a table; a value query by id (`Details`) feeds a card and is what tests match.
+- A private query (`stateOf`, `byCodeOf`) is how an aggregate answers another type or a scope without exposing fields.
+
+## Access
+
+- Roles (`role admin`) come from the identity provider. An actor is an aggregate whose id is the user's.
+- A user of the `Auth` module acts as an actor of a context through its ACL: `acl Auth` / `actor Staff = Auth.User`. Every signed-in user does, so an actor type alone is not a permission.
+- Configurable roles (`@configurable` actor with a `grants` query) make permissions data. The permission of a method is its path (`Fleet.VehicleMake.Add`); `self` methods are permissions too. See [references/access.md](references/access.md) for the staff pattern across contexts and the invitation flow.
+
+## Idioms
+
+See [references/idioms.md](references/idioms.md):
+
+- reference data with an `Archivable<Who>` trait (archive, never delete);
+- a singleton (`id string`, `Company.Id("company")`) and a counter row (`id CityDayKey`, `CityDay.Id(CityDayKey(…))`);
+- validation in a private `validate` command;
+- a reference to another context's record by a stable code, checked in `prepare` through an ACL query;
+- state machines for lifecycles (`machine`, `@when`), with `wrongState` in tests.
+
+## Tests
+
+- One test per public command's success, one per declared error, `forbidden` for an employee without the permission and for a user who is not staff.
+- `matches` compares value objects only: check list queries through the UI (`when X.List().as(admin)` puts the step through the table's place) and the data through a `Details` query.
+- A test names an error without its type (`error(notFound())`); types may share error names with the same parameters.
+- `given` steps go through the test API; `when` goes through the UI on `--driver web`. A `when` that expects an error passes when the UI hides the action.
+- An invalid value object cannot even be built in a test: a `check` is tested on the API, not in memory.
+
+## Before you finish
+
+- `reasonr fmt --check src`, `reasonr check` with no warnings.
+- `reasonrd test --driver api,web --coverage src`: all green, no uncovered place.
+- Texts for every error and enum value in `texts.en.rr`.

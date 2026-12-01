@@ -1,0 +1,12 @@
+# ReasonR skills
+
+Agent skills for writing a model in ReasonR and for porting a legacy system to it. Each skill is a directory with `SKILL.md` and its references; an agent loads the skill whose description fits the task. They are written while the pilot (a taxi dispatch service) is built, and refined after each of its stages.
+
+| Skill | What it teaches | Version |
+|---|---|---|
+| [reasonr-model](reasonr-model/SKILL.md) | Writing a model: bounded contexts, aggregates, commands, events, errors, queries; what a command may not do; idioms; the work loop with `reasonr check` and `fmt` | v0 |
+| [reasonr-rewrite](reasonr-rewrite/SKILL.md) | Porting a legacy system: the inventory, the context map, foreign reads, worker I/O, interceptors, transition tables, what to drop | v0 |
+
+A skill is checked the way its user would use it: a fresh agent session with the skill alone builds a small model (a pizza delivery, a clinic queue) and passes `reasonr check` and its tests.
+
+The skills follow the framework's version: v0 is written for the compiler and the engine after v0.3.

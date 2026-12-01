@@ -1,0 +1,104 @@
+# Idioms
+
+## Reference data: archive, never delete
+
+Old records keep pointing at a catalog item, so it is archived instead of deleted. A context declares the idiom once as a trait (traits belong to their context; a module shares them across projects):
+
+```rr
+## Reference data archived instead of deleted
+trait Archivable<Who>
+  archived bool
+
+  command(Who, admin) Archive()
+    if ![id]
+      notFound()
+      return
+    if archived
+      alreadyArchived()
+      return
+    archivedSet(flag: true)
+
+  command(Who, admin) Restore()
+    if ![id]
+      notFound()
+      return
+    if !archived
+      notArchived()
+      return
+    archivedSet(flag: false)
+
+  event archivedSet(flag bool)
+    archived = flag
+
+  error notFound
+  error alreadyArchived
+  error notArchived
+```
+
+An item is `aggregate VehicleMake(Archivable<Staff>)` with `id uuid`, a `@create command Add(…)`, a `Rename`/`Change`, and the queries `Makes(search?, showArchived?, pageReq) page<MakeRow>`, `Details(makeId) MakeDetails`, `Find(text?) list<MakeRow>` (the picker: only items in use), and a private `stateOf(makeId) MakeState` for other types' `prepare`. A command on an id that does not exist would create the record: check `if ![id]` first.
+
+## A record that refers to an item in use
+
+```rr
+@create
+command(Staff, admin) Add(ofMake VehicleMake.Id, modelName string)
+  prepare
+    let m MakeState = VehicleMake.stateOf(makeId: ofMake)
+  if !m.exists
+    unknownMake()
+  else if m.archived
+    makeArchived()
+  if modelName.trim() == ""
+    nameRequired()
+  if hasErrors
+    return
+  added(ofMake: ofMake, modelName: modelName.trim())
+```
+
+On a change, an archived item the record already has is allowed: `else if m.archived && ofMake != make`.
+
+## Another context's record
+
+A context never keeps another context's id. Keep a stable code (`city string`, `austin`), and read the owner through an ACL query in `prepare` and in queries:
+
+```rr
+# contexts/Organization/geo.acl.rr
+acl Geo
+  query cityOf(code string) CityRef
+    let c = Geo.City.byCodeOf(cityCode: code)
+    return CityRef(known: c.known, name: c.name, archived: c.archived)
+```
+
+An ACL file declares only the `acl`; its values live in the context's `types.rr`.
+
+## A singleton and a counter row
+
+A type keyed by its caller is addressed by its key: `id string` and `[Company.Id("company")]`; `id CityDayKey` and `[CityDay.Id(CityDayKey(city: c, day: today))].count()`. A command on the singleton checks `if id != Company.Id("company")`. A counter's events only add (`rides = rides + n`): the compiler makes such a command a blind write the engine runs without a load.
+
+## Validation
+
+A private command collects the errors of a create and a change:
+
+```rr
+command validate(colorName string, colorHex string)
+  if colorName.trim() == ""
+    nameRequired()
+  if !colorHex.matches("#[0-9A-Fa-f]{{6}}")
+    badHex(hex: colorHex)
+```
+
+Uniqueness is an index, `@unique(nameTaken) index byName(name)`, checked after the unit of work; `none` does not take part (an optional tax id).
+
+## Lifecycles
+
+A lifecycle is an enum field with a machine; commands say the states they run in:
+
+```rr
+machine(status, [active: [dismissed], dismissed: [active]])
+
+@when(active)
+command(Employee, admin) Dismiss()
+  dismissed(at: now)
+```
+
+A command in another state fails with `wrongState(machine: "status", current: "dismissed")`; the UI hides it.
