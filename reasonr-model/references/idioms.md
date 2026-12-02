@@ -71,6 +71,17 @@ acl Geo
 
 An ACL file declares only the `acl`; its values live in the context's `types.rr`.
 
+## A list that shows a referenced record
+
+A table shows a row's fields as they are: an id column is a uuid, a code is a code. Put the name in the row, read when the page is read, so it never goes stale: a private `nameOf(id T.Id?) Label` of the referenced type (or the ACL query, for another context's code) called in `.select`:
+
+```rr
+.select(ClassRow(classId: id, name: name, group: group, groupName: ClassGroup.nameOf(groupId: group).name, …))
+.select(BaseRow(baseId: id, name: name, city: city, cityName: cityOf(code: city).name, …))
+```
+
+The table's column is `groupName`, with the text `ClassRow.groupName "Group"`; the row keeps the id for API clients.
+
 ## A singleton and a counter row
 
 A type keyed by its caller is addressed by its key: `id string` and `[Company.Id("company")]`; `id CityDayKey` and `[CityDay.Id(CityDayKey(city: c, day: today))].count()`. A command on the singleton checks `if id != Company.Id("company")`. A counter's events only add (`rides = rides + n`): the compiler makes such a command a blind write the engine runs without a load.
