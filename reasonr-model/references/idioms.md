@@ -186,3 +186,37 @@ command(Employee, admin) Dismiss()
 ```
 
 A command in another state fails with `wrongState(machine: "status", current: "dismissed")`; the UI hides it.
+
+## Data of other systems and contexts before a command
+
+A command does not read what is not its own; it prepares it. `prepare` runs before the unit of work: external queries, its context's queries and, through the ACL, other contexts' queries. The results are the command's, journaled:
+
+```rr
+@create
+command(Staff, admin) Book(riderName string, pickupAddress string, dropoffAddress string, vehicleClass string)
+  prepare
+    let from list<Place> = Geocoder.suggest(text: pickupAddress)
+    let to list<Place> = Geocoder.suggest(text: dropoffAddress)
+    let route Route = Routing.route(fromLat: from.first?.lat ?? 0.0, fromLon: from.first?.lon ?? 0.0, toLat: to.first?.lat ?? 0.0, toLon: to.first?.lon ?? 0.0)
+    let quoted RideFare = fareOf(classCode: vehicleClass, meters: route.meters, seconds: route.seconds)
+  if from.isEmpty
+    unknownPickup()
+```
+
+The ACL query answers a value, not an error, when the other context has nothing: `RideFare(found: false, …)`, and the command decides. The same holds inside a context: a command reads another aggregate's existence (`[unitId]`), not its fields; `prepare` calls that aggregate's query for them (`Unit.labelOf(unitId: unitId)`).
+
+## Steps of one flow in two contexts
+
+The same uuid names the record in both: a ride of Booking is a job of Dispatch. Each context reacts to the other's events in its ACL and runs a private command of its own record:
+
+```rr
+acl Dispatch
+  on Dispatch.Job.assigned
+    [Ride.Id(id)].assign(driverName: unitName, driverCallSign: unitCallSign)
+```
+
+A step's command says the states it runs in, `@when(booked, assigned, arrived)` (alternatives of one machine), and the private command of a reaction has its own `@when`. An actor's command may be addressed to the actor a field holds: `command(unit) Arrive()` runs only for the unit the job is assigned to.
+
+## An actor of a person in several contexts
+
+A signed-in user is a `Driver` in Drivers and a `Unit` in Dispatch: `actor Unit = Auth.User` in the auth ACL and `actor Unit = Drivers.Driver` in the Drivers ACL make them one user with one uuid. A test calls a unit's commands as the driver (`[Unit.Id(maria)].GoAvailable().as(maria)`), as the app does.
