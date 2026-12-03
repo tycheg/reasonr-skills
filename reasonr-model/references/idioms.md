@@ -82,6 +82,46 @@ A table shows a row's fields as they are: an id column is a uuid, a code is a co
 
 The table's column is `groupName`, with the text `ClassRow.groupName "Group"`; the row keeps the id for API clients.
 
+A card does the same: `ClassDetails` keeps `inGroup` (the form's initial value) and adds `groupName`, and the card shows `groupName`. A set of ids reads as a list of names through a private query returning a value (a query does not return `list<string>`):
+
+```rr
+query namesOf(roleIds set<Role.Id>) Labels
+  let names list<string> = []
+  for r in roleIds
+    let x = [r]
+    if x != none
+      names = names.with(x.name)
+  return Labels(names: names)
+```
+
+## The archive on a tab
+
+A list of archivable items is two screens over one query, with the same `Tabs`:
+
+```rr
+@title("Bases")
+screen Bases
+  Tabs
+    Bases(label: "Active")
+    ArchivedBases(label: "Archived")
+  Toolbar
+    Edit(Base.Open, label: "Open a base")
+  Table(Base.Bases(showArchived: false), onOpen: BaseCard)
+    Columns
+      name
+
+@title("Archived bases")
+screen ArchivedBases
+  Tabs
+    Bases(label: "Active")
+    ArchivedBases(label: "Archived")
+  Table(Base.Bases(showArchived: true), onOpen: BaseCard)
+    Columns
+      name
+```
+
+The menu names only the first. A test step `Base.Bases()` without `showArchived` fits both places: the web driver runs it once for each.
+
 ## A singleton and a counter row
 
 A type keyed by its caller is addressed by its key: `id string` and `[Company.Id("company")]`; `id CityDayKey` and `[CityDay.Id(CityDayKey(city: c, day: today))].count()`. A command on the singleton checks `if id != Company.Id("company")`. A counter's events only add (`rides = rides + n`): the compiler makes such a command a blind write the engine runs without a load.
