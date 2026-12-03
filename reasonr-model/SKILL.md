@@ -21,8 +21,7 @@ Check the whole project, never one context: an ACL needs both sides (E1414 other
 ```
 src/contexts/Fleet/
   make.rr               one aggregate per file, with its row and details values
-  staff.rr              the context's actor for the staff (see access below)
-  traits.rr             the context's own idioms (Archivable)
+  staff.rr              the context's actor for the staff, its permission groups
   auth.acl.rr           acl Auth: actor Staff = Auth.User
   organization.acl.rr   acl Organization: actor, ACL queries
   office.rr             screens of the app(s)
@@ -31,11 +30,13 @@ src/contexts/Fleet/
   office.test.rr        tests that go through every screen place
 ```
 
-A context owns its names: another context's type, id or command is visible only in an ACL of the receiving context (E1407). A context with no model yet is a directory with a `context.rr` of comments.
+A context owns its names: another context's type, id or command is visible only in an ACL of the receiving context (E1407); the reasonr-acl skill is how contexts link. A context with no model yet is a directory with a `context.rr` of comments.
+
+Idioms every context includes (`Archivable<Who>`) are traits in the project's `src/traits/`, written once; a context's own trait is for that context only.
 
 ## What a command may not do
 
-- Read fields of another aggregate. It may check existence (`if ![x]`), call commands (`[x].cmd(…)`), and read what it needs **before** the unit of work in `prepare` (queries of its context, ACL queries of others). Prepared data is a snapshot: invariants stay with the owner.
+- Read fields of another aggregate (E0217). It may check existence (`if ![x]`), call commands (`[x].cmd(…)`), and read what it needs **before** the unit of work in `prepare` (queries of its context, ACL queries of others). Prepared data is a snapshot: invariants stay with the owner.
 - Return a value. A create command (`@create`) gets its id from the engine; results go back as notifications.
 - Call a query in its body (E0303), wait for an external system, change fields outside an event.
 - Stop on an error: errors collect; write `if hasErrors` / `return` after the checks. Collecting several errors at once is a feature: test it.
@@ -56,12 +57,15 @@ A context owns its names: another context's type, id or command is visible only 
 - Word search: `@text index byWords(name)` and `.where(byWords.matches(search))`.
 - A list query (`page<Row>`) feeds a table; a value query by id (`Details`) feeds a card and is what tests match.
 - A private query (`stateOf`, `byCodeOf`) is how an aggregate answers another type or a scope without exposing fields.
+- A query reads records of its own type only (E0510): `VehicleModel.partOf(modelId: m)`, not `[m].name`, in a query of `Vehicle`. A rule calls no queries.
+- There is no `?:`: compute a value with `let` and `if`. Strings have `trim`, `lower`, `upper`, `startsWith`, `contains`, `matches` — no `replace`: validate the form you accept instead of rewriting it.
+- An aggregate is never deleted: a removed record is a flag (`removed bool`) its queries leave out.
 
 ## Access
 
 - Roles (`role admin`) come from the identity provider. An actor is an aggregate whose id is the user's.
 - A user of the `Auth` module acts as an actor of a context through its ACL: `acl Auth` / `actor Staff = Auth.User`. Every signed-in user does, so an actor type alone is not a permission.
-- Configurable roles (`@configurable` actor with a `grants` query) make permissions data. The permission of a method is its path (`Fleet.VehicleMake.Add`); `self` methods are permissions too. See [references/access.md](references/access.md) for the staff pattern across contexts and the invitation flow.
+- Configurable roles (`@configurable` actor with a `grants` query) make permissions data, and scopes limit the records a caller sees: the reasonr-access skill. See [references/access.md](references/access.md) for the staff pattern across contexts and the invitation flow.
 
 ## Idioms
 
@@ -80,6 +84,9 @@ See [references/idioms.md](references/idioms.md):
 - A test names an error without its type (`error(notFound())`); types may share error names with the same parameters.
 - `given` steps go through the test API; `when` goes through the UI on `--driver web`. A `when` that expects an error passes when the UI hides the action.
 - An invalid value object cannot even be built in a test: a `check` is tested on the API, not in memory.
+- A file in a test is `file(name: "license.jpg", media: "image/jpeg", size: 240000)`: no content, accepted on every driver.
+- A query only a picker uses (`Find`) has no place in the UI: a test that calls it fails on `web`. Check through the list query of the same records.
+- `--coverage` counts the places a `when` went through, not a `given`: an action like Archive needs a test whose `when` it is.
 
 ## Before you finish
 

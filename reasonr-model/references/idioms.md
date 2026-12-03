@@ -2,7 +2,7 @@
 
 ## Reference data: archive, never delete
 
-Old records keep pointing at a catalog item, so it is archived instead of deleted. A context declares the idiom once as a trait (traits belong to their context; a module shares them across projects):
+Old records keep pointing at a catalog item, so it is archived instead of deleted. The project declares the idiom once as a trait in `src/traits/archivable.rr`; every bounded context includes it, and its names (`admin`, `notFound`) resolve in the including context (a module shares traits across projects):
 
 ```rr
 ## Reference data archived instead of deleted
