@@ -122,6 +122,39 @@ screen ArchivedBases
 
 The menu names only the first. A test step `Base.Bases()` without `showArchived` fits both places: the web driver runs it once for each.
 
+## A table sorted by its columns
+
+A list query names its orders with `@sorts` and takes the order as a parameter; a `Table` sorts by a column whose name is an order, and `<name>Desc` is its reverse. The first order is the default:
+
+```rr
+@sorts(name: [name], nameDesc: [desc(name)], country: [country, name], countryDesc: [desc(country), desc(name)])
+query(Staff, admin) Regions(showArchived bool?, order RegionRegionsSort?, pageReq PageRequest) page<RegionRow>
+  return [Region]
+    .filter(archived: showArchived)
+    .sort(order)
+    .page(pageReq)
+    .select(RegionRow(regionId: id, name: name, country: country, timeZone: timeZone, archived: archived))
+```
+
+Each order needs an index under the filters, or the compiler warns (W1240): `index byArchivedCountryName(archived, country, name)`. A reverse order that reverses every key (`desc(country), desc(name)`) uses the same index. The order's input is the column headers, not a filter. A table goes by page number with the total; `Table(…, pages: false)` reads on with a More button.
+
+## An input other than the type's default
+
+A field of a form or a card names its primitive in parentheses; a form that names one lists all its inputs:
+
+```rr
+Edit(VehicleColor.Add, label: "Add a color")
+  colorName
+  colorHex(ColorInput)
+Edit(City.Add, label: "Add a city")
+  cityCode
+  cityName
+  inRegion
+  cityCenter(PointInput)
+```
+
+`ColorInput` and `Color` (a swatch) take a hex code (`string`); `PointInput` takes a value with `lat` and `lon`.
+
 ## A singleton and a counter row
 
 A type keyed by its caller is addressed by its key: `id string` and `[Company.Id("company")]`; `id CityDayKey` and `[CityDay.Id(CityDayKey(city: c, day: today))].count()`. A command on the singleton checks `if id != Company.Id("company")`. A counter's events only add (`rides = rides + n`): the compiler makes such a command a blind write the engine runs without a load.
