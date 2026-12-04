@@ -8,6 +8,8 @@ Agent skills for writing a model in ReasonR and for porting a legacy system to i
 | [reasonr-rewrite](reasonr-rewrite/SKILL.md) | Porting a legacy system: the inventory, the context map, foreign reads, worker I/O, interceptors, transition tables, what to drop | v0 |
 | [reasonr-access](reasonr-access/SKILL.md) | Roles, actors, configurable roles and permission groups, scopes (granted, default, by base), their tests and UI | v0 |
 | [reasonr-acl](reasonr-acl/SKILL.md) | Linking bounded contexts: ACL actors, queries and reactions, local copies of another context's records, identifiers, extracting a context | v0 |
+| [reasonr-state-machine](reasonr-state-machine/SKILL.md) | Life cycles as state machines: transitions, guards, timeouts, groups, reactions, field access, tests of every transition and timer, reading the diagrams | v0 |
+| [reasonr-native](reasonr-native/SKILL.md) | Native modules: Go functions and opaque types declared in ReasonR, purity and limits, linking into reasonrd, search by `in`, tests | v0 |
 
 A skill is checked the way its user would use it: a fresh agent session with the skill alone builds a small model (a pizza delivery, a clinic queue) and passes `reasonr check` and its tests.
 
