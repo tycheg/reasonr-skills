@@ -51,9 +51,12 @@ aggregate Job
 ```
 
 - A state that is not a key is final (`completed`, `cancelled`). An unreachable state is W1270.
+- **Start states**: a record created in more than one state names them, `machine(payment, [authorizing: [authorized, declined]], start: [cash, account, authorizing])`. A cash ride is created `cash` and stays there; a card ride `authorizing`. Creation in another state is `wrongTransition(from: "")`, and W1270 counts from the start states.
 - An event sets the field (`status = searching`); the machine checks the change at the end of the command: a move the map forbids is `wrongTransition` and the unit of work is undone.
+- The end that counts is the command called from outside the type: an API call, a test step, a timer, a reaction, another record. A private command only the type's own commands call (`checkTrip()` inside `Book`) does not check: the intermediate states inside one command are not transitions. A private command a timer or another context calls (`assign()` from Dispatch's ACL) does.
 - `@when(…)` refuses the command in other states with `wrongState(machine, current)` before its body, and hides the command's button in the UI where the row is in another state. Guard every public command that only makes sense in some states.
-- Several machines on one aggregate (a ride's status and its payment) are independent; `@when(status: confirmed, payment: authorized)` guards on both.
+- Several machines on one aggregate (a ride's status and its payment) are independent; `@when(status: confirmed, payment: authorized)` guards on both. One command may move both: a declined card cancels the ride (`payment: declined`, `status: cancelled`).
+- A field may share a state's name (a payment's `captured` amount and the state `captured`): write the state as `PaymentStatus.captured` in your code; the generated code does.
 
 ## Timers
 
@@ -95,6 +98,10 @@ aggregate Job
 ## Reading a machine
 
 `reasonr states Job src` prints the machines as Mermaid diagrams: check each non-final state has a way out, each waiting state has a timeout or an actor who moves it, and `cancelled` is reachable from every state the business allows.
+
+## A payment as a machine
+
+A payment over an external system is a machine whose moves are the system's answers: `authorizing` (the request sent, a timer for no answer) → `authorized` / `declined`; `capturing` → `captured` / `failed`; `cancelled`. The answers are public commands of the system's role, guarded by `@when`; a late answer in a state that no longer wants it is handled, not refused (an authorization arriving for a cancelled payment releases the hold). When the next step is asked before the answer (a ride completed while the hold is pending), keep it in a field and do it when the answer comes; the map then allows the direct move (`authorizing: [..., capturing]`).
 
 ## Rules that bite
 

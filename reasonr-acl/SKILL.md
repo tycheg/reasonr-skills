@@ -24,7 +24,7 @@ acl Organization
     [Base.Id(id)].record(baseName: baseName)
 ```
 
-- **Actors**: `actor Staff = Organization.Employee` — the same person, the receiving context's type. Two actors one source actor acts as are one user.
+- **Actors**: `actor Staff = Organization.Employee` — the same person, the receiving context's type. Two actors one source actor acts as are one user. A context whose actor is the user of another context declares it too (`acl Riders` / `actor Rider = Riders.Rider` in Booking and Payments): a test that acts as `Riders.Rider.Id` then calls Booking's rider commands, and `me` in their `prepare` is Booking's rider.
 - **ACL queries**: they call the other context's *private* queries (lowercase, no access list) and translate the result into the receiving context's values. The other context exposes a private query for exactly what is needed (`reach`, `stateOf`, `partOf`), not its fields.
 - **Reactions**: `on Other.Type.event` runs in the same unit of work as the event, so both changes commit together. `id` is the source record's id; the event's parameters are in scope. A reaction calls the receiving context's private commands.
 
@@ -80,6 +80,10 @@ aggregate Base
 2. For each read the old code made across the line, choose: an ACL query (in `prepare`), a local copy (lists, pickers, filters), or an event parameter (derived values).
 3. Move the reactions: the source raises the event, the receiver's ACL reacts.
 4. Keep the tests: a cross-context scenario runs the source's commands in `given` and checks the receiver's queries in `then`.
+
+## Invariants across contexts
+
+A reaction's error cancels the source command: the owner of an invariant enforces it in the reaction, and the source shows a friendly error first from `prepare`. A rider's booking with points: Booking checks the balance it read in `prepare` (`notEnoughPoints`), Riders' `spend` refuses an overdraft in the unit of work (two bookings at once); a member's ride over the monthly limit is refused by Corporate's reaction (`overLimit`), so the ride is not booked. A reaction needs the ids it acts on in the event: a promo code is keyed by its code (`PromoCode.Id(code)`), so the booking's event carries the code, not another context's id.
 
 ## Tests
 

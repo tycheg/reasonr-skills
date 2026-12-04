@@ -75,7 +75,9 @@ See [references/idioms.md](references/idioms.md):
 - a singleton (`id string`, `Company.Id("company")`) and a counter row (`id CityDayKey`, `CityDay.Id(CityDayKey(…))`);
 - validation in a private `validate` command;
 - a reference to another context's record by a stable code, checked in `prepare` through an ACL query;
-- state machines for lifecycles (`machine`, `@when`), with `wrongState` in tests.
+- state machines for lifecycles (`machine`, `@when`), with `wrongState` in tests;
+- records keyed by what people type (a promo code, a voucher's number: `id string`), created through a singleton that issues them (`[Promotions.Id("promotions")].CreateCode(code: …)` → `[PromoCode.Id(code)].create(…)`): a form cannot type a new record's key;
+- a fake with state: setup commands set fields that its request and query bodies read (`Surge.Setup(surgeMultiplier: 1.5)`, then `query current(…)` returns it).
 
 ## Tests
 
@@ -87,6 +89,9 @@ See [references/idioms.md](references/idioms.md):
 - A file in a test is `file(name: "license.jpg", media: "image/jpeg", size: 240000)`: no content, accepted on every driver.
 - A query only a picker uses (`Find`) has no place in the UI: a test that calls it fails on `web`. Check through the list query of the same records.
 - `--coverage` counts the places a `when` went through, not a `given`: an action like Archive needs a test whose `when` it is.
+- A required text left empty is not sent by a form: a test of `reasonRequired` passes `" "`, not `""`, or the web step times out.
+- A place's screen parameters come from the step's arguments of the same name: an action on a card screen (`AccountCard(accountId)`) whose command has no `accountId` cannot be reached by the web driver. Put such actions on a screen without parameters, with a filter.
+- A row action that creates a record (a quote's row → Book) is not reachable by the web driver: book through a form, show the rows beside it.
 
 ## Before you finish
 
