@@ -5,7 +5,7 @@ description: Write or change a ReasonR model (*.rr files): bounded contexts, agg
 
 # Writing a ReasonR model
 
-A ReasonR model is the business logic only: the engine stores, scales, serves the API and the UI. You write aggregates that change by events, commands that check rules and raise events, queries that read, and ACLs that link bounded contexts. The language reference is the RFC in the compiler (`docs/rfc/0001-reasonr-language/`); the rules that agents break most are in the compiler's `AGENTS.md`. This skill is how to work, and what to watch for.
+A ReasonR model is the business logic only: the engine stores, scales, serves the API and the UI. You write aggregates that change by events, commands that check rules and raise events, queries that read, and ACLs that link bounded contexts. Read the language in brief first: the compiler's cheat sheet (`docs/cheatsheet.md`, about 7k tokens) — the syntax, the catalog and what the language does not have. The RFC (`docs/rfc/0001-reasonr-language/`, about 80k tokens) is for details, by its § numbers; the rules that agents break most are in the compiler's `AGENTS.md`. This skill is how to work, and what to watch for.
 
 ## The work loop
 
