@@ -73,6 +73,8 @@ aggregate Base
 - A rule calls no queries (E0303).
 - Two contexts may have types of the same name (`Organization.Base`, `Drivers.Base`). In an app, a short name must be unique in the project: write `Organization.Base.Find(text: text)` and `Drivers.Base.Id` in the app's `default`s.
 - An ACL query may only call private queries of the other context; a public one is for clients.
+- An ACL reacts to an event once (E0101): every reaction to it goes into one `on`, with `if` and `match` inside (`match entryKind` for a ledger line of several kinds).
+- A counter that shows a name another context owns gets it through the local copy: the fact goes to the copy (`[Base.Id(b)].tally(day, t)`), which passes its own name on (`BaseDay.count(named: name, …)`) — a command cannot read the copy's fields, and an event of the source rarely carries the name.
 
 ## Extracting a context
 

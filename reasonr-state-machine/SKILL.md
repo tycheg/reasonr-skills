@@ -119,3 +119,5 @@ A payment over an external system is a machine whose moves are the system's answ
 - E1270 — the machine's field is not an enumeration field of the type. E1271 — an unknown state in a machine, timeout, guard or match arm. E1273 — a timeout without exactly one of `after:`/`at:`/`every:` and one of `run:`/`go:`.
 - A timer's `at:` that is already past when the state is entered fires on the next tick: guard by time in the command (`if ahead && pickupAt - 15m > now`).
 - Don't keep `schedule` timer ids for what a `timeout` expresses; use `schedule` only for timers not tied to a state.
+- The move a command makes is checked from where it started to where it ends: `release()` that frees a unit and, its balance gone below the limit meanwhile, sends it off duty is `onJob → offline` — the map must allow it (`onJob: [available, offline]`).
+- A flag another context sets (`unfunded`) does not move the machine by itself: each command that would enter a state the flag forbids checks it (`GoAvailable` answers `lowBalance`, `release` goes off duty instead of free).

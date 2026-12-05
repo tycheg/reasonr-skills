@@ -95,6 +95,9 @@ See [references/idioms.md](references/idioms.md):
 - A place's screen parameters come from the step's arguments of the same name: an action on a card screen (`AccountCard(accountId)`) whose command has no `accountId` cannot be reached by the web driver. Put such actions on a screen without parameters, with a filter.
 - A row action that creates a record (a quote's row → Book) is not reachable by the web driver: book through a form, and let the form's picker show what the rows would (the fare of each class in the class picker).
 - A row's actions act on the row's own record: a list of the parties of an agent's conversation puts Hold on `Channel` (`Button(Channel.Hold)`, `command(Agent) Hold()` checking the agent has the call), not on the agent with a `channelId` argument — rows keyed by one agent are ambiguous to the driver, and a row value is only a form's initial value.
+- A `let` of a fixture file sees only the fixtures of contexts sorted before it (`Billing/fixtures.test.rr` cannot name Organization's `b1`): write `CashDesk.Id(b1)` in the test itself.
+- A query an actor reads in `then` needs the actor to exist (`PassOffer.Find().as(maria)` after the driver applied); a query with no place for the actor in its app fails on `web` — give the actor a screen with it or read another query.
+- Money in tests is what the model rounds at each step: a 20% commission of $27.96 is `round(27.96 * 20 / 100, 2)` = 5.59, and the card fee is rounded on its own before the sum.
 - A form starts from data inside `With(X.Defaults)`: the form's fields take the query's same-named values (the rider's last class and payment), and the user changes them.
 
 ## Before you finish
