@@ -99,6 +99,17 @@ aggregate Job
 
 `reasonr states Job src` prints the machines as Mermaid diagrams: check each non-final state has a way out, each waiting state has a timeout or an actor who moves it, and `cancelled` is reachable from every state the business allows.
 
+## Two machines that move each other
+
+A call center is two machines and a matcher: a call (`incoming` → menus → `queued` → `offered` → `withAgent` …) and an agent's desk (`offline` → `starting` → `away` ⇄ `available` → `ringing` → `talking` …), paired by a singleton that keeps the waiting calls and the free agents (`CallCenter`).
+
+- **Reentrancy is allowed** (A → B → A): `[call].enqueue` → `[center].match` → `[call].offerTo` runs in one unit of work, each nested call seeing the events so far. **Recursion of one command** (A → … → A) is a static error: split it into two commands.
+- **The net move is checked** at the end of the command called from outside the type. An agent who becomes available while a call waits goes `away` → `available` → `ringing` in one command: the map must allow the moves nested calls make from the outer state (`away: [available, ringing, …]`, `talking: […, ringing]`).
+- **Keep the other side's facts in arguments**: a command cannot read another record, so the desk passes its settings to `[center].free(…)`, and the call passes who calls and the line to `[center].enqueue(…)`; the matcher's rules read only its own copies.
+- **One pair per change**: after one new call or one free agent at most one pair is possible, so `match()` pairs the first call with the agent free the longest and stops; a periodic step (the queue's reminder every 30 seconds) matches again for changes of the rules. A loop that calls commands over a list is W1004.
+- **Name records a test can address**: a record the model creates with `new` has an id a test cannot know. Key it by something the test gives (`id string`: the PBX's channel uuid for a call, `<channel>@<extension>` for a recording, a counter of the parent for the next one) so the test reaches `Call.History(callId: Call.Id("in-1"))` and the web driver opens its card.
+- An aggregate may be declared in several files (`call.rr`, `call.app.rr`); its machine in any part.
+
 ## A payment as a machine
 
 A payment over an external system is a machine whose moves are the system's answers: `authorizing` (the request sent, a timer for no answer) → `authorized` / `declined`; `capturing` → `captured` / `failed`; `cancelled`. The answers are public commands of the system's role, guarded by `@when`; a late answer in a state that no longer wants it is handled, not refused (an authorization arriving for a cancelled payment releases the hold). When the next step is asked before the answer (a ride completed while the hold is pending), keep it in a field and do it when the answer comes; the map then allows the direct move (`authorizing: [..., capturing]`).

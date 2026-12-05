@@ -46,6 +46,17 @@ aggregate Payment
 - **Late answers**: the model handles an answer in a state that no longer expects it (a hold authorized after the ride was cancelled → cancel the hold), rather than refusing it and leaving money held.
 - Carry what the service needs back in the system: Stripe's `metadata[payment]` and `metadata[tenant]` let a webhook find the payment.
 
+## A system that reports its own events
+
+A PBX reports what happens on its channels — a call parked, answered, a key pressed, a hang-up — not only answers to requests.
+
+- **Key the records by the system's id**: `aggregate Channel` with `id string`, the PBX's uuid; the service calls `POST /api/Telephony.Channel/{uuid}/Parked` as the system's role, and the first event creates the record.
+- **The owner first**: for a channel the service opens on the model's request (dial a party, ring the agent's softphone), it tells the model whose it is (`Channel.Originated(callId)`) before the PBX dials, so the channel's later events find their call. A dial the PBX cannot make is the owner's failure command (`Call.DialFailed(cause)`).
+- **Report only what the model knows**: the service keeps the channels it reported or opened and drops the others' events; a new call is only a call to a line (the dialplan's context), not every channel the PBX makes.
+- **In order**: one goroutine reads the event stream and sends the commands one after another; commands to the PBX wait for their replies on their own.
+- **`prepare` sees the parameters and `me`, not the target**: what a command needs to look up (who calls) comes as a parameter from the system (`Dtmf(digit, from)` — the caller's number is on every PBX event).
+- **A fake cannot call a command with `prepare`** (E1231: it runs inside a unit of work): let the fake send the events that need none, and decide in a command the model calls (a call from the app decides its menu when answered, from what its request's `prepare` found).
+
 ## Webhooks
 
 The system's own events (a hold Stripe releases after seven days) come to the service, not the engine: `POST /stripe/webhook`.

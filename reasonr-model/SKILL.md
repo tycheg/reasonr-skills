@@ -65,6 +65,8 @@ Idioms every context includes (`Archivable<Who>`) are traits in the project's `s
 
 - Roles (`role admin`) come from the identity provider. An actor is an aggregate whose id is the user's.
 - A user of the `Auth` module acts as an actor of a context through its ACL: `acl Auth` / `actor Staff = Auth.User`. Every signed-in user does, so an actor type alone is not a permission.
+- **The apps' actors**: a test acts as the app's actor (`.as(e1)` for the Office's `Organization.Employee`, `.as(tEmma)` for the Rider app's `Riders.Rider`), and the web driver opens the apps whose actors include it. A context whose commands those people call declares the mapping in its ACL (`actor Agent = Organization.Employee`, `actor Rider = Riders.Rider`), besides `= Auth.User`; without it `command(self)` is `forbidden`.
+- `prepare` may use `me` only in a command with actor access (`command(Agent)`), never `id`: a `command(self)` needs what it looks up as a parameter or kept in its fields.
 - Configurable roles (`@configurable` actor with a `grants` query) make permissions data, and scopes limit the records a caller sees: the reasonr-access skill. See [references/access.md](references/access.md) for the staff pattern across contexts and the invitation flow.
 
 ## Idioms
@@ -92,6 +94,7 @@ See [references/idioms.md](references/idioms.md):
 - A required text left empty is not sent by a form: a test of `reasonRequired` passes `" "`, not `""`, or the web step times out.
 - A place's screen parameters come from the step's arguments of the same name: an action on a card screen (`AccountCard(accountId)`) whose command has no `accountId` cannot be reached by the web driver. Put such actions on a screen without parameters, with a filter.
 - A row action that creates a record (a quote's row → Book) is not reachable by the web driver: book through a form, and let the form's picker show what the rows would (the fare of each class in the class picker).
+- A row's actions act on the row's own record: a list of the parties of an agent's conversation puts Hold on `Channel` (`Button(Channel.Hold)`, `command(Agent) Hold()` checking the agent has the call), not on the agent with a `channelId` argument — rows keyed by one agent are ambiguous to the driver, and a row value is only a form's initial value.
 - A form starts from data inside `With(X.Defaults)`: the form's fields take the query's same-named values (the rider's last class and payment), and the user changes them.
 
 ## Before you finish
