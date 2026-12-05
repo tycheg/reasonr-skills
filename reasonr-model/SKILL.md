@@ -87,11 +87,12 @@ See [references/idioms.md](references/idioms.md):
 - `given` steps go through the test API; `when` goes through the UI on `--driver web`. A `when` that expects an error passes when the UI hides the action.
 - An invalid value object cannot even be built in a test: a `check` is tested on the API, not in memory.
 - A file in a test is `file(name: "license.jpg", media: "image/jpeg", size: 240000)`: no content, accepted on every driver.
-- A query only a picker uses (`Find`) has no place in the UI: a test that calls it fails on `web`. Check through the list query of the same records.
+- A query a form's picker searches with is reached on `web` through the form: the driver fills the form's inputs the search reads (`EntityPicker(search: Ride.ClassFares(pickupAddress: pickupAddress, text: text))`) and opens the picker. A picker outside a form (an app's `default(…, EntityPicker(search: X.Find))` used only in filters) has no such place: check through the list query of the same records.
 - `--coverage` counts the places a `when` went through, not a `given`: an action like Archive needs a test whose `when` it is.
 - A required text left empty is not sent by a form: a test of `reasonRequired` passes `" "`, not `""`, or the web step times out.
 - A place's screen parameters come from the step's arguments of the same name: an action on a card screen (`AccountCard(accountId)`) whose command has no `accountId` cannot be reached by the web driver. Put such actions on a screen without parameters, with a filter.
-- A row action that creates a record (a quote's row → Book) is not reachable by the web driver: book through a form, show the rows beside it.
+- A row action that creates a record (a quote's row → Book) is not reachable by the web driver: book through a form, and let the form's picker show what the rows would (the fare of each class in the class picker).
+- A form starts from data inside `With(X.Defaults)`: the form's fields take the query's same-named values (the rider's last class and payment), and the user changes them.
 
 ## Before you finish
 
