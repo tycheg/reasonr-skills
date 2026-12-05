@@ -57,6 +57,12 @@ A PBX reports what happens on its channels — a call parked, answered, a key pr
 - **`prepare` sees the parameters and `me`, not the target**: what a command needs to look up (who calls) comes as a parameter from the system (`Dtmf(digit, from)` — the caller's number is on every PBX event).
 - **A fake cannot call a command with `prepare`** (E1231: it runs inside a unit of work): let the fake send the events that need none, and decide in a command the model calls (a call from the app decides its menu when answered, from what its request's `prepare` found).
 
+## A system that reads the model
+
+A system that decides for the model — the dispatch robot — reads it through queries of its own role (`query(matching) Candidates(around, rings, inClass)`, `Job.Waiting`), not through the request's arguments: `GET /api/{Context.Type}/{Query}?…` as the role, the same auth its answers use. Its answer may be another type's command (a unit's `findJob` is answered with that job's `DriverFound`). When several answers may race (offers to units that are also asked by other jobs), the model refuses the stale ones (`busyWithOffer`, `wrongState`), and the system goes on to its next choice. A command the model refused answers `{"status":"rejected"}` with HTTP 422, an accepted one `{"status":"accepted"}`: read the status, not only the HTTP code.
+
+OSRM's lists (`sources=0;1;2`) use `;`, which Go's `url.ParseQuery` drops: a stub reads `RawQuery` itself.
+
 ## Webhooks
 
 The system's own events (a hold Stripe releases after seven days) come to the service, not the engine: `POST /stripe/webhook`.
@@ -81,3 +87,4 @@ A demo tenant cannot set fakes up: the demo answers as the system (`.as(stripe)`
 2. A fault is no answer; a webhook without a valid signature is refused.
 3. The model on `reasonrd dev --integrations` with the service: a user's path through the app API (`/app/{App}/{Context.Screen}/{Type.Command}` with `Test actor=Auth.User:<id>`), polling the screen until the answer lands.
 4. The same path against the system's mock (stripe-mock checks requests against Stripe's specification but answers fixed objects: run the service in a mode that takes a 200 as the outcome asked for) and, with a key, the system's test account.
+5. A system that decides (the robot): its choices on stubs of the engine's queries and of the backend, and the model's demo (`reasonrd demo load "<scenario>" --tenant default --url <dev>`) driven by the test as its users until the outcome (every ride of the day completed).

@@ -61,6 +61,10 @@ Idioms every context includes (`Archivable<Who>`) are traits in the project's `s
 - There is no `?:`: compute a value with `let` and `if`. Strings have `trim`, `lower`, `upper`, `startsWith`, `contains`, `matches` — no `replace`: validate the form you accept instead of rewriting it.
 - An aggregate is never deleted: a removed record is a flag (`removed bool`) its queries leave out.
 
+- An identifier converts only to the type of a projection based on it, or in an ACL: a driver's chat is the driver actor's part (`actor Driver` in `chat.rr` with the chat's fields and commands), not a `Chat` keyed by the driver's id.
+- `.filter` takes stored fields: `.filter(id: ids)` is E0501 — read the records of a set of ids in a loop (`[b]?.name`).
+- An event body is assignments only: what depends on the state (the unread count, a flag that stays on) is computed in the command and passed in.
+
 ## Access
 
 - Roles (`role admin`) come from the identity provider. An actor is an aggregate whose id is the user's.
@@ -68,6 +72,8 @@ Idioms every context includes (`Archivable<Who>`) are traits in the project's `s
 - **The apps' actors**: a test acts as the app's actor (`.as(e1)` for the Office's `Organization.Employee`, `.as(tEmma)` for the Rider app's `Riders.Rider`), and the web driver opens the apps whose actors include it. A context whose commands those people call declares the mapping in its ACL (`actor Agent = Organization.Employee`, `actor Rider = Riders.Rider`), besides `= Auth.User`; without it `command(self)` is `forbidden`.
 - `prepare` may use `me` only in a command with actor access (`command(Agent)`), never `id`: a `command(self)` needs what it looks up as a parameter or kept in its fields.
 - Configurable roles (`@configurable` actor with a `grants` query) make permissions data, and scopes limit the records a caller sees: the reasonr-access skill. See [references/access.md](references/access.md) for the staff pattern across contexts and the invitation flow.
+
+- `me` of a caller who passes by a role (`command(Staff, admin)` called by `admin`) is none: what reads the staff member's name gets an empty one.
 
 ## Idioms
 
@@ -79,6 +85,7 @@ See [references/idioms.md](references/idioms.md):
 - a reference to another context's record by a stable code, checked in `prepare` through an ACL query;
 - state machines for lifecycles (`machine`, `@when`), with `wrongState` in tests;
 - records keyed by what people type (a promo code, a voucher's number: `id string`), created through a singleton that issues them (`[Promotions.Id("promotions")].CreateCode(code: …)` → `[PromoCode.Id(code)].create(…)`): a form cannot type a new record's key;
+- a fan-out to many records (`fanout(over: Driver.audience(bases: b), run: announce(…))`): the query and the command are the run's type's, the caller's `fanoutProgress` counts the rows reached; an announcement withdrawn leaves the feeds by another fan-out over its feed items; a test moves the clock (`when clock(+1s)`) for it to run, and 130 drivers check the pages;
 - a fake with state: setup commands set fields that its request and query bodies read (`Surge.Setup(surgeMultiplier: 1.5)`, then `query current(…)` returns it).
 
 ## Tests
