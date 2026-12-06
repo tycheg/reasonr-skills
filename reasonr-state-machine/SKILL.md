@@ -71,7 +71,7 @@ aggregate Job
 - An `at:` reads fields: set them **in the event that enters the state** (`assigned(remind: …, deadline: …)` sets `remindAt`, `confirmBy` and `status`), not in a later one.
 - `go:` raises the built-in event `<field>TimedOut(from, next)`; its history row is `statusTimedOut`. Prefer `run:` when the move needs its own event, effects or a check.
 - A timer due "now" fires on the next clock tick, not inside the command that set it. When something must happen at once (ask the driver now), do it in the command and let the timer cover the later case.
-- The record's creation enters its first state: `on enter` runs and the state's timers are set, but it is not a transition (`--transitions` does not list it).
+- The record's creation enters its first state: `on enter` runs and the state's timers are set, but it is not a transition (`--coverage transitions` does not list it).
 - A timer's command still runs against the current record: make it a no-op when it no longer applies (`if offeredTo == none` → `return`; `late()` only if not already overdue).
 
 ## Reactions and side effects
@@ -88,7 +88,7 @@ aggregate Job
 
 ## Tests
 
-- **Every transition** gets a test: `reasonrd test --driver memory --transitions src` lists the moves no test went through; make the list empty.
+- **Every transition** gets a test: `reasonrd test --coverage transitions src` lists the moves no test went through; make the list empty.
 - **Every guard**: a test calls the command in a wrong state and expects `error(wrongState(machine: "status", current: "offered"))`.
 - **Every timer**: `given` sets the record up, `when` is `clock(+Nm)`, `then` checks the state, the history (`Job.History(…).contains(name: "offerTimedOut")`) and notifications. Land past the moment (`clock(+106m)` for a reminder at pickup − 15m of a pickup at now + 2h).
 - **One scenario through all timers** of a life cycle, with `clock` steps in `given`, catches timers that cancel or shadow each other.

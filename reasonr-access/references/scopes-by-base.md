@@ -81,6 +81,6 @@ With an index on `base`. A role grants one of them (`roleScopes: [Drivers.BaseDr
 
 ## Tests
 
-Approve two drivers at two bases, give `e1` a role by base reaching one, and check `Drivers().as(e1)` contains the one and excludes the other; check a command on the other is `forbidden`.
+Approve two drivers at two bases, give `e1` a role by base reaching one, and check `Drivers().as(e1)` contains the one and excludes the other.
 
 A top-level `let` of a test file sees only the names of the files loaded before it, and contexts load in alphabetical order. `let lamar = Drivers.Base.Id(b1)` fails in `Drivers/fixtures.test.rr` (E0201: `b1` is Organization's, loaded later) and works right after `b1` in `Organization/fixtures.test.rr`. Inside a test's body every fixture is visible.

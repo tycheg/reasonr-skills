@@ -63,5 +63,5 @@ When the framework lacks something, do not work around it in the model: write do
 ## Before you finish a stage
 
 - The inventory rows of the stage are marked with their target names.
-- Every public command and query of the stage has tests on `memory`, `api` and `web`; `--coverage` shows no uncovered place.
+- Every public command and query of the stage has tests on `memory`, `api` and `web`; `--coverage model,transitions,ui` lists nothing.
 - The deviations from the plan and the framework gaps are written down with what was done about them.

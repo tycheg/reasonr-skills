@@ -57,7 +57,7 @@ The scope "by base" (or by region, by city) is in [references/scopes-by-base.md]
 
 ## Tests
 
-Every permission and every scope gets a test, as the staff member, never only as `admin`:
+Every scope gets a test, as the staff member, never only as `admin`: what it shows and what it hides. Do not write `forbidden` tests for access lists: access is declared (`command(Staff, admin)`, a role's permissions), and a test calling as someone outside the list only repeats the list — it checks nothing and breaks whenever the list changes.
 
 ```rr
 test "A role by base sees the drivers of its bases"
@@ -71,17 +71,10 @@ test "A role by base sees the drivers of its bases"
   then
     contains(driverId: maria)
     excludes(driverId: james)
-
-test "A role that may not suspend does not"
-  …
-  when
-    [maria].Suspend(reason: "A complaint").as(e1)
-  then
-    error(forbidden())
 ```
 
-- One test that the scope shows its records and hides the others (`contains` and `excludes` on the list), one that a command outside it is `forbidden`, one that a role without the permission gets `forbidden`, one that the "all" scope sees everything.
-- On `--driver web` a `when` that expects `forbidden` passes when the UI hides the action, and a list query goes through the table: the same test checks the UI.
+- One test that the scope shows its records and hides the others (`contains` and `excludes` on the list), one that the "all" scope sees everything.
+- On `--driver web` a list query goes through the table: the same test checks the UI.
 - A list query in a `then` that names a screen's fixed filter (`showArchived: false`) lands on that screen's table; leave a fixed filter out and the driver may pick another screen.
 
 ## UI

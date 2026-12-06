@@ -5,7 +5,7 @@ description: Write and run acceptance, demo and load tests of a ReasonR model (*
 
 # Testing a ReasonR model
 
-In ReasonR the tests are the specification: every public command gets a success test, every declared error a test that raises it, every access rule a `forbidden` test, every state machine transition and timer a test. The same tests run in memory, through the API and through the apps' screens. This skill is how to write them so they hold on all three.
+In ReasonR the tests are the specification: every public command gets a success test, every public query a test that calls it, every declared error a test that raises it, every event a test whose unit raises it, every state machine transition and timer a test; `--coverage model,transitions` lists what is missing. Access lists get no tests (below). The same tests run in memory, through the API and through the apps' screens. This skill is how to write them so they hold on all three.
 
 ## A test
 
@@ -35,7 +35,7 @@ test "A cash ride takes the class's commission off the balance"
 ## Errors, access, scopes
 
 - `error(notFound())` names an error without its type; when two types share a name with other parameters the test is ambiguous (E0804): rename one.
-- `forbidden` for an employee without the permission, and for a user who is not staff. Configurable roles: `[role].Define(roleName:, rolePermissions: [Context.Group], roleScopes: [])`, then `Enroll(…, withRoles: [role])`.
+- Do not write `forbidden` tests for access lists: access is declared (`command(Staff, admin)`, a role's permissions), and a test calling as someone outside the list only repeats the list — it checks nothing and breaks whenever the list changes. A scope is a filter the model writes: test what it shows and hides (`contains` and `excludes` on a list as the staff member). Configurable roles: `[role].Define(roleName:, rolePermissions: [Context.Group], roleScopes: [])`, then `Enroll(…, withRoles: [role])`.
 - An error raised in a command another command calls cancels the whole unit: test it from the outer command.
 
 ## Money and numbers
@@ -47,13 +47,14 @@ The model rounds at each step: a 20% commission of $27.96 is `round(27.96 * 20 /
 ```sh
 reasonrd test src                                  # memory: the base model and every extension
 reasonrd test --driver memory,api,web src          # the same through the API and the apps' screens
-reasonrd test -driver web -coverage src            # UI places no `when` went through
-reasonrd test -transitions src                     # machine transitions no test reached (memory is the reference)
+reasonrd test --coverage model,transitions src     # public commands and queries no test calls, events no test raises, errors no test expects; machine transitions no test reached (memory is the reference)
+reasonrd test --driver web --coverage ui src       # app places no `when` went through
 reasonrd test --driver api --config engine.pg.yaml src   # on the platform's store (PostgreSQL)
 ```
 
 - On `web`, `when` goes through the screen place of the action; `given` and `then` read the API through places too. A query a test reads in `then` needs a place in the caller's app (a list, a card, a picker in a form); a picker outside a form has none — check the same records through a list query.
-- `--coverage` counts the places a `when` went through, not a `given`: an action like Archive needs a test whose `when` it is.
+- `--coverage ui` counts the places a `when` went through, not a `given`: an action like Archive needs a test whose `when` it is.
+- `--coverage model` counts a command called in any step or by a fake (a declined card), a query called in any step, an error a `then` expects; a trait's member once for all its types. A query reached only through another query (a picker's `Find`, a card's `Details`) needs a test that calls it.
 - A required text left empty is not sent by a form: test `nameRequired` with `" "`.
 - An action on a card acts on the card's row: the row needs its type's id field (`accountId`, `driverId`); a self command goes in a `Card(X.MyY)` whose row carries `me`.
 - A web step that times out once (10 s) under a full parallel run is flaky; rerun it alone before you change the model.

@@ -70,13 +70,8 @@ test "A staff member whose role allows it adds makes"
     [toyota].Add(makeName: "Toyota").as(e1)
   then
     VehicleMake.Details(makeId: toyota).as(e1).matches(makeName: "Toyota")
-
-test "A signed-in user who is not on the staff may not add colors"
-  let u1 = new Auth.User.Id
-  when
-    [black].Add(colorName: "Black", colorHex: "#000000").as(u1)
-  then
-    error(forbidden())
 ```
+
+The test acts as the staff member the role is for, not as `admin`. Do not write `forbidden` tests for access lists: access is declared (`command(Staff, admin)`, a role's permissions), and a test calling as someone outside the list only repeats the list — it checks nothing and breaks whenever the list changes.
 
 The app admits both the user and the employee, `app(Auth.User, Organization.Employee, admin) Office`, so the UI tests can sign in as `e1`.

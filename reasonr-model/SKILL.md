@@ -12,7 +12,7 @@ A ReasonR model is the business logic only: the engine stores, scales, serves th
 1. Edit `*.rr` files.
 2. `reasonr fmt -w src`.
 3. `reasonr check --format json`. Apply `fixes` with `edits` as they are; otherwise `reasonr diag explain <code>`. Repeat until exit code 0 **and no warnings**: a warning (W1240 no index, W1302 unreachable screen, W1001 unused field) almost always means a mistake.
-4. `reasonr test` (or `reasonrd test src`), then `--driver api,web --coverage` before you finish. A stage is done when every test passes on `memory`, `api` and `web` and `--coverage` lists no place.
+4. `reasonr test` (or `reasonrd test src`), then `--driver memory,api,web --coverage model,transitions,ui` before you finish. A stage is done when every test passes on `memory`, `api` and `web` and the coverage lists no place.
 
 Check the whole project, never one context: an ACL needs both sides (E1414 otherwise).
 
@@ -90,14 +90,14 @@ See [references/idioms.md](references/idioms.md):
 
 ## Tests
 
-- One test per public command's success, one per declared error, `forbidden` for an employee without the permission and for a user who is not staff.
+- One test per public command's success and per public query, one per declared error (`--coverage model` lists what is missing). Do not write `forbidden` tests for access lists: access is declared (`command(Staff, admin)`, a role's permissions), and a test calling as someone outside the list only repeats the list — it checks nothing and breaks whenever the list changes.
 - `matches` compares value objects only: check list queries through the UI (`when X.List().as(admin)` puts the step through the table's place) and the data through a `Details` query.
 - A test names an error without its type (`error(notFound())`); types may share error names with the same parameters.
 - `given` steps go through the test API; `when` goes through the UI on `--driver web`. A `when` that expects an error passes when the UI hides the action.
 - An invalid value object cannot even be built in a test: a `check` is tested on the API, not in memory.
 - A file in a test is `file(name: "license.jpg", media: "image/jpeg", size: 240000)`: no content, accepted on every driver.
 - A query a form's picker searches with is reached on `web` through the form: the driver fills the form's inputs the search reads (`EntityPicker(search: Ride.ClassFares(pickupAddress: pickupAddress, text: text))`) and opens the picker. A picker outside a form (an app's `default(…, EntityPicker(search: X.Find))` used only in filters) has no such place: check through the list query of the same records.
-- `--coverage` counts the places a `when` went through, not a `given`: an action like Archive needs a test whose `when` it is.
+- `--coverage ui` counts the places a `when` went through, not a `given`: an action like Archive needs a test whose `when` it is.
 - A required text left empty is not sent by a form: a test of `reasonRequired` passes `" "`, not `""`, or the web step times out.
 - A place's screen parameters come from the step's arguments of the same name: an action on a card screen (`AccountCard(accountId)`) whose command has no `accountId` cannot be reached by the web driver. Put such actions on a screen without parameters, with a filter.
 - A row action that creates a record (a quote's row → Book) is not reachable by the web driver: book through a form, and let the form's picker show what the rows would (the fare of each class in the class picker).
@@ -110,5 +110,5 @@ See [references/idioms.md](references/idioms.md):
 ## Before you finish
 
 - `reasonr fmt --check src`, `reasonr check` with no warnings.
-- `reasonrd test --driver api,web --coverage src`: all green, no uncovered place.
+- `reasonrd test --driver memory,api,web --coverage model,transitions,ui src`: all green, nothing uncovered.
 - Texts for every error and enum value in `texts.en.rr`.
