@@ -52,7 +52,7 @@ reasonrd test --driver web --coverage ui src       # app places no `when` went t
 reasonrd test --driver api --config engine.pg.yaml src   # on the platform's store (PostgreSQL)
 ```
 
-- On `web`, `when` goes through the screen place of the action; `given` and `then` read the API through places too. A query a test reads in `then` needs a place in the caller's app (a list, a card, a picker in a form); a picker outside a form has none — check the same records through a list query.
+- On `web`, `when` goes through the screen place of the action; `given` and `then` read the API through places too. A query a test reads in `then` needs a place in the caller's app (a list, a card, a picker in a form or a filter). A picker's search (`X.Find`) goes through a form or a filter with the picker; one no place of the caller reaches (a picker on a record's card the step does not name) runs through the API on `web`, as does a query no app shows to anyone.
 - `--coverage ui` counts the places a `when` went through, not a `given`: an action like Archive needs a test whose `when` it is.
 - `--coverage model` counts a command called in any step or by a fake (a declined card), a query called in any step, an error a `then` expects; a trait's member once for all its types. A query reached only through another query (a picker's `Find`, a card's `Details`) needs a test that calls it.
 - A required text left empty is not sent by a form: test `nameRequired` with `" "`.
