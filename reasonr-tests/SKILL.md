@@ -60,6 +60,21 @@ reasonrd test --driver api --config engine.pg.yaml src   # on the platform's sto
 - A web step that times out once (10 s) under a full parallel run is flaky; rerun it alone before you change the model.
 - Run the suite on the platform's store before a release: PostgreSQL found an encoding fault of composite identifiers that memory never showed.
 
+## Races
+
+A command that checks in its `prepare` and acts in its unit of work has a second check there for what may change in between (a promo code's last use, points another booking spent, a member removed). `meanwhile` right after the `when` command makes the race deterministic: the command runs its `prepare`, the steps of `meanwhile` run as given steps, then its unit of work runs on what `prepare` read, and `then` checks the guard it hits:
+
+```rr
+when
+  [r2].Request(promoCode: "ONCE").as(r2)
+  meanwhile
+    [r1].Request(promoCode: "ONCE").as(r1)
+then
+  error(usedUp())
+```
+
+The command needs a `prepare` (E0806). An error no sequence of steps reaches at all guards an invariant: say so rather than force a test.
+
 ## Demo data
 
 A demo scenario is `demo "Name"` in a `*.demo.rr` file (by convention in the context's `demo/` folder), its body the steps a test's `given` would hold: `reasonrd demo load "Name" --tenant demo --url <server>` loads it; `reasonrd test` runs it like a test. Loops and `faker` make volume (`for k in range(194)`), the answers of external systems are steps of their roles. Count what it made with `reasonrd test -v -run "Name"` and grep the step titles.
