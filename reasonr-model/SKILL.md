@@ -20,15 +20,20 @@ Check the whole project, never one context: an ACL needs both sides (E1414 other
 
 ```
 src/contexts/Fleet/
-  make.rr               one aggregate per file, with its row and details values
-  staff.rr              the context's actor for the staff, its permission groups
-  auth.acl.rr           acl Auth: actor Staff = Auth.User
-  organization.acl.rr   acl Organization: actor, ACL queries
-  office.rr             screens of the app(s)
-  texts.en.rr           error and enum texts
-  fleet.test.rr         acceptance tests
-  office.test.rr        tests that go through every screen place
+  context.rr                    what the context is, its common types
+  model/make.rr                 one aggregate per file, with its row and details values
+  model/staff.rr                the context's actor for the staff, its permission groups
+  acl/auth.acl.rr               acl Auth: actor Staff = Auth.User
+  acl/organization.acl.rr       acl Organization: actor, ACL queries
+  screens/office.rr             screens of the app(s); screens/driver.app.rr an app's layout
+  primitives/vehicle.rr         the context's own primitives (binds its types by short names)
+  i18n/texts.de.rr              translations
+  tests/fleet.test.rr           acceptance tests
+  tests/office.test.rr          tests that go through every screen place
+  demo/, perf/                  demo scenarios (demo "Name"), load tests
 ```
+
+The folders only group: the compiler reads the context with every folder, and a file's kind is its suffix (`*.acl.rr`, `*.test.rr`, `*.fake.rr` …). A small context may keep its files at the top.
 
 A context owns its names: another context's type, id or command is visible only in an ACL of the receiving context (E1407); the reasonr-acl skill is how contexts link. A context with no model yet is a directory with a `context.rr` of comments.
 

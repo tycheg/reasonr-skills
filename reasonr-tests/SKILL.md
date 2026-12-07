@@ -62,7 +62,7 @@ reasonrd test --driver api --config engine.pg.yaml src   # on the platform's sto
 
 ## Demo data
 
-`*.demo.rr` is a test with one `given`: `reasonrd demo load "Name" --tenant demo --url <server>` loads it; `reasonrd test` runs it like a test. Loops and `faker` make volume (`for k in range(194)`), the answers of external systems are steps of their roles. Count what it made with `reasonrd test -v -run "Name"` and grep the step titles.
+A demo scenario is `demo "Name"` in a `*.demo.rr` file (by convention in the context's `demo/` folder), its body the steps a test's `given` would hold: `reasonrd demo load "Name" --tenant demo --url <server>` loads it; `reasonrd test` runs it like a test. Loops and `faker` make volume (`for k in range(194)`), the answers of external systems are steps of their roles. Count what it made with `reasonrd test -v -run "Name"` and grep the step titles.
 
 ## Load tests
 
