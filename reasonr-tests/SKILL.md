@@ -73,7 +73,7 @@ then
   error(usedUp())
 ```
 
-The command needs a `prepare` (E0806). An error no sequence of steps reaches at all guards an invariant: say so rather than force a test.
+The command needs a `prepare` (E0806). An error no sequence of steps reaches at all guards an invariant: mark it `@invariant`, with a `##` comment naming the invariant, and `--coverage model` asks no test for it (it lists one a test does get: the mark is wrong).
 
 ## Demo data
 
