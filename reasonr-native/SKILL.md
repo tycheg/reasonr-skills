@@ -12,7 +12,7 @@ A native module is a ReasonR module whose functions have Go bodies. The model de
 ```yaml
 # reasonr.yaml
 requires:
-  github.com/tycheg/reasonr-h3: v0.1.0
+  github.com/tycheg/pilot-geo: v0.7.3     # the pilot's Earth and H3
 ```
 
 ```rr
@@ -79,10 +79,11 @@ func init() {
 
 ## Linking
 
-The package registers itself in `init`, so a binary links it by importing it:
+The package registers itself in `init`, so a binary links it by importing it. The standard `reasonrd` links no native module:
 
 - a distribution lists it among the manifest's `plugins` (`github.com/you/reasonr-geo/native v0.1.0`) and regenerates `main.go`;
-- or `reasonr-build --host reasonrd` builds it as a binary plugin.
+- the project's platform image lists it in its manifest (the pilot's `fareline-engine` links `github.com/tycheg/pilot-geo/native`), and the project builds a `reasonrd` with it for its checks (`reasonr-build -f reasonrd.yaml`);
+- or `reasonr-build -f plugin.yaml --host reasonrd -o x.so` builds it as a binary plugin that `reasonrd --plugin x.so` loads.
 
 `reasonrd` refuses to start a model whose declared natives are not linked; `reasonr check` needs only the declarations. A package over cgo (h3-go) needs cgo and a C compiler wherever the engine is built.
 
