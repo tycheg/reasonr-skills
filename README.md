@@ -15,6 +15,7 @@ Agent skills for writing a model in ReasonR and for porting a legacy system to i
 | [reasonr-ui](reasonr-ui/SKILL.md) | Apps and screens from primitives: cards and their actions, forms and pickers, maps, places for the web driver, texts and translations | v0 |
 | [reasonr-primitive](reasonr-primitive/SKILL.md) | Ordering a primitive in the model and implementing it in TypeScript and React: props from the model, test attributes, tests, configuration | v0 |
 | [reasonr-feature](reasonr-feature/SKILL.md) | A language or framework feature or fix across the repositories: RFC and plan, compiler, diagnostics, engine and conformance suites, UI catalog, regressions a model found | v0 |
+| [reasonr-signin](reasonr-signin/SKILL.md) | People's sign-in and accounts with the authentication module and Keycloak: the module and ACL lines, oidc and the engine's session, the realm from the model, phone sign-in on the app's screens, invitations, the sign-in portal, Keycloak locally and in Kubernetes | v0 |
 | [reasonr-integration](reasonr-integration/SKILL.md) | Integration services: the engine's contract, requests answered with commands, idempotency, errors against faults, webhooks (Stripe), fakes like the real system, tests on stubs, mocks and test accounts | v0 |
 
 A skill is checked the way its user would use it: a fresh agent session with the skill alone builds a small model (a pizza delivery, a clinic queue) and passes `reasonr check` and its tests.
