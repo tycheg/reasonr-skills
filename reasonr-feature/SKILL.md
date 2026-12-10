@@ -10,7 +10,7 @@ The framework is several repositories released in order: the compiler (`reasonr-
 ## A feature
 
 1. **The case** from a model: what it needs and why the language cannot say it now (`features.md` of the pilot names each with its stage).
-2. **The RFC** section (`docs/rfc/0001-reasonr-language/`) and a **plan** (`docs/plans/00NN-name.md`) with stages and a progress table; the cheat sheet (`docs/cheatsheet.md`) gets the short form.
+2. **The RFC** section (`06-specification/rfc/NN-section.md` of `reasonr-docs`, with its Russian translation in `reasonr-docs-ru`; a model block there is a file of the compiler's `examples/`, changed in the compiler first) and a **plan** (`docs/plans/00NN-name.md` of the compiler) with stages and a progress table; the cheat sheet (`docs/cheatsheet.md` of the compiler) gets the short form.
 3. **The compiler**: parser → sema (types, names) → checks (`internal/check`: diagnostics with codes) → module lowering (generated members start with `_`) → lowering to IR → bytecode and its verifier → the VM. Each diagnostic code has an explanation (`internal/diag/explain/<code>.md`) and a `# want "E0501"` test in `testdata`.
 4. **The engine**: the kernel and the ports; a store behavior goes into the conformance suites (`internal/conformance`) that every store adapter runs — memory in the engine, PostgreSQL and MongoDB in the distribution's integration tests.
 5. **The UI**: a primitive's declaration in `internal/std/ui.rr` (the uigen goldens change: `go test ./internal/uigen/ -update`), its implementation in `reasonr-web`, the runtime's handling (a `size` parameter pages any primitive).
