@@ -15,6 +15,7 @@ The framework is several repositories released in order: the compiler (`reasonr-
 4. **The engine**: the kernel and the ports; a store behavior goes into the conformance suites (`internal/conformance`) that every store adapter runs — memory in the engine, PostgreSQL and MongoDB in the distribution's integration tests.
 5. **The UI**: a primitive's declaration in `internal/std/ui.rr` (the uigen goldens change: `go test ./internal/uigen/ -update`), its implementation in `reasonr-web`, the runtime's handling (a `size` parameter pages any primitive).
 6. **The examples** (the taxi) and the pilot use it; the LSP knows the new names.
+7. **The documentation**: the feature's page in part 2 of `reasonr-docs`, its lesson in the guide for product engineers (`08-guide`, with its exercise's answer), a recipe and a rule in the compiler's `docs/agents` if agents need them (`reasonr docs` prints them, and the compiler's tests build every recipe); the Russian pages follow in `reasonr-docs-ru`.
 
 ## A regression a model found
 
