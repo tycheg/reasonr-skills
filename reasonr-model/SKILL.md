@@ -79,6 +79,8 @@ Idioms every context includes (`Archivable<Who>`) are traits in the project's `s
 - Configurable roles (`@configurable` actor with a `grants` query) make permissions data, and scopes limit the records a caller sees: the reasonr-access skill. See [references/access.md](references/access.md) for the staff pattern across contexts and the invitation flow.
 
 - `me` of a caller who passes by a role (`command(Staff, admin)` called by `admin`) is none: what reads the staff member's name gets an empty one.
+- **Agents call public methods as MCP tools.** `##` is the documentation for people; `@mcp("…")` above a public command or query is what an agent reads to decide when to call it: say when to use it, what to ask the user first, what happens. `@mcp("…")` in front of a parameter describes it; `@mcp(hidden)` keeps a method from agents (a bulk admin action). W1011 lists the methods without one.
+- **Sensitive data** — personal data, payment tokens, API keys — is `@sensitive` on the field and on every parameter it travels through (`reasonr sensitive` maps it).
 
 ## Idioms
 
@@ -114,6 +116,6 @@ See [references/idioms.md](references/idioms.md):
 
 ## Before you finish
 
-- `reasonr fmt --check src`, `reasonr check` with no warnings.
+- `reasonr fmt --check src`, `reasonr check` with no warnings (W1011 included: every public method an agent may call has `@mcp`).
 - `reasonrd test --driver memory,api,web --coverage model,transitions,ui src`: all green, nothing uncovered.
 - Texts for every error and enum value in `texts.en.rr`.
