@@ -24,7 +24,7 @@ ReasonR reads as prose about the business: declarations say what things are, com
 ## Calls and chains
 
 - Arguments are named, one per line when they do not fit 100 columns, with a trailing comma.
-- A search is a chain, one step per line: `[Ticket]` / `.filter(…)` / `.sort(desc(updatedAt))` / `.page(pageReq)` / `.select(Row(…))`.
+- A search is a chain, one step per line: `[Ticket]` / `.where(status == withStatus?)` / `.sort(desc(updatedAt))` / `.page(pageReq)` / `.select(Row(…))`.
 - `[x]?.cmd()` calls when the record exists; a call that creates the record is `[x].cmd()`.
 - Branches stay shallow: `if` then `return`, errors collected and `if hasErrors` / `return`.
 

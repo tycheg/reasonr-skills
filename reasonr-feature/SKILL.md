@@ -21,7 +21,7 @@ The framework is several repositories released in order: the compiler (`reasonr-
 
 1. **Reproduce it small**: a model of a few lines in the package's `testdata` (`internal/module/testdata/fanoutparts`, `internal/runtime/vm/testdata/noneid`, a case in the conformance model), or a project layout when it takes two contexts and an ACL.
 2. **See it fail without the fix** (`git stash` the fix, or check out the parent): a test that passes either way tests nothing. File order, the store, the caller's kind are often what triggers it — a fan-out over a type in parts failed only when the query was not in the first part's file.
-3. Fix it where the fault is, not where it shows: a panic of the lowering was a check that let a non-field `.filter` through (now E0501); a corrupt record on PostgreSQL was an identifier encoded optional and decoded required.
+3. Fix it where the fault is, not where it shows: a panic of the lowering was a check that let a non-field condition through (now E0501); a corrupt record on PostgreSQL was an identifier encoded optional and decoded required.
 4. Run the package's tests and every test that names generated or shared things: adding a type to a shared test model shifts type numbers and topic lists in other tests — compute them by name.
 5. One commit per fault, its message the fault and the fix; rebuild the local tools and rerun the model.
 

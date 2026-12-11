@@ -130,7 +130,7 @@ A list query names its orders with `@sorts` and takes the order as a parameter; 
 @sorts(name: [name], nameDesc: [desc(name)], country: [country, name], countryDesc: [desc(country), desc(name)])
 query(Staff, admin) Regions(showArchived bool?, order RegionRegionsSort?, pageReq PageRequest) page<RegionRow>
   return [Region]
-    .filter(archived: showArchived)
+    .where(archived == showArchived?)
     .sort(order)
     .page(pageReq)
     .select(RegionRow(regionId: id, name: name, country: country, timeZone: timeZone, archived: archived))

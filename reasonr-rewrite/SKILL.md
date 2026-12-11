@@ -43,7 +43,7 @@ Split a god aggregate: one command that changes five entities becomes a command 
 | Claims and runtime permissions | Roles from identity; configurable roles for staff (`@configurable`, `std.Role`); scopes for data |
 | Users, passwords, tokens, sessions, SMS codes | The identity provider (`Auth` module); the model keeps actors |
 | Create / Modify / Delete / Repair + Details / ListItem | `@create Add`, `Change`, `Archive` / `Restore`, `Details`, a list query, `Find` for pickers: one trait per context |
-| Views with dynamic filters and joins | Queries over declared indexes, `.filter(…)` with optional values, `@text` word search; a projection when a search spans aggregates |
+| Views with dynamic filters and joins | Queries over declared indexes, optional conditions (`field == value?`), `@text` word search; a projection when a search spans aggregates |
 
 See [references/foreign-reads.md](references/foreign-reads.md) for choosing among the four ways a foreign read goes.
 

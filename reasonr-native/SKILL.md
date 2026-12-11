@@ -36,7 +36,7 @@ aggregate Unit
 - Call by named arguments: `H3.cell(lat: …, lon: …, res: 9)`.
 - **Compute in the command, pass the result in the event**: a native call in an event body is E1260, because replaying events must not depend on the Go code's version.
 - A native type (`H3.Cell`) is opaque: it compares, indexes and goes in sets and maps, but does not mix with `string`. The API takes and gives its canonical string and refuses an invalid one.
-- Search by a native type is an ordinary `in`: an index on the field and `.where(cell in H3.ring(…))`, or `.filter(cell: H3.ring(…))` beside other equalities. A row can carry `H3.distance` for the UI to order by; a search cannot sort by it, so keep the ring small (k of 3 to 5 at resolution 9 is a few kilometers).
+- Search by a native type is an ordinary `in`: an index on the field and `.where(cell in H3.ring(…))`, beside other conditions. A row can carry `H3.distance` for the UI to order by; a search cannot sort by it, so keep the ring small (k of 3 to 5 at resolution 9 is a few kilometers).
 - Literal numbers in a list are decimals: convert with `float(…)` where a function takes `float`.
 
 ## Writing one

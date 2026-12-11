@@ -50,7 +50,7 @@ Idioms every context includes (`Archivable<Who>`) are traits in the project's `s
 
 - Fields, parameters and variables never share a name (E0103): `name` field, `makeName` parameter, `newEmail` for the `email` field.
 - The fields of a details value are named like the parameters of the command that edits them (`MakeDetails.makeName` ↔ `Rename(makeName)`), so the UI fills the edit form.
-- A search parameter is never named like the field it filters: `.filter(archived: showArchived)`.
+- A search parameter is never named like the field it filters: `.where(archived == showArchived?)`.
 - `check`, `rule`, `role`, `test`… are keywords: a private command is `validate`, not `check`.
 - `{` in a string is interpolation: a regex quantifier is `[0-9]{{2}}`.
 - Every name of a test file is global to the project: `let` at the top of a test file is shared by all tests. Keep shared fixtures in one file (`fixtures.test.rr`).
@@ -58,7 +58,7 @@ Idioms every context includes (`Archivable<Who>`) are traits in the project's `s
 ## Queries and indexes
 
 - A search goes by declared indexes; W1240 gives the index to add. Add it.
-- Optional filters: `.filter(city: inCity, archived: showArchived)` — a `none` argument does not restrict.
+- Optional filters: `.where(city == inCity? && archived == showArchived? && bookedAt >= since?)` — `?` drops the condition when the value is `none`, with any operator. A value that may be `none` without `?` is E0504: write `?` only for a filter the user may leave empty; when the value must be there (the asker's account), check it is not `none` before the search, or a missing one returns every record. `.filter(…)` is gone (E0513, its fix rewrites it).
 - Word search: `@text index byWords(name)` and `.where(byWords.matches(search))`.
 - A list query (`page<Row>`) feeds a table; a value query by id (`Details`) feeds a card and is what tests match.
 - A private query (`stateOf`, `byCodeOf`) is how an aggregate answers another type or a scope without exposing fields.
@@ -67,7 +67,7 @@ Idioms every context includes (`Archivable<Who>`) are traits in the project's `s
 - An aggregate is never deleted: a removed record is a flag (`removed bool`) its queries leave out.
 
 - An identifier converts only to the type of a projection based on it, or in an ACL: a driver's chat is the driver actor's part (`actor Driver` in `chat.rr` with the chat's fields and commands), not a `Chat` keyed by the driver's id.
-- `.filter` takes stored fields: `.filter(id: ids)` is E0501 — read the records of a set of ids in a loop (`[b]?.name`).
+- A condition takes stored fields: `.where(id in ids)` is E0501 — read the records of a set of ids in a loop (`[b]?.name`).
 - An event body is assignments only: what depends on the state (the unread count, a flag that stays on) is computed in the command and passed in.
 
 ## Access
